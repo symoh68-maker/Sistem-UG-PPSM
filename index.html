@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem UG PPSM — Universiti Sains Malaysia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        usm: {
+                            purple: '#4B2E83',
+                            dark: '#331D5E',
+                            light: '#6A46AC',
+                            soft: '#F3EFFA',
+                            gold: '#F5B82E',
+                            goldDark: '#D99B16',
+                            goldSoft: '#FFF8E6'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <style>
+        .tab-active {
+            background: linear-gradient(135deg, #4B2E83 0%, #6A46AC 100%);
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(75, 46, 131, 0.25);
+        }
+        .card-hover {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(75, 46, 131, 0.12);
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Header Utama -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Menu">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <a href="https://math.usm.my" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-white rounded-xl p-1 border border-slate-200 shadow-sm flex items-center justify-center" title="Pusat Pengajian Sains Matematik, USM">
+                    <img src="math-usm.jpeg" alt="MATH @ USM Logo" class="h-9 sm:h-10 w-auto object-contain rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/120x48/4B2E83/F5B82E?text=MATH%40USM';" />
+                </a>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-extrabold text-usm-purple dark:text-purple-300 truncate leading-tight">Sistem UG PPSM</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Pusat Pengajian Sains Matematik • USM</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openCommandPalette()" class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs hover:text-usm-purple dark:hover:text-purple-300 transition cursor-pointer">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Cari pantas...</span>
+                    <kbd class="text-[10px] font-bold bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">Ctrl K</kbd>
+                </button>
+
+                <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-usm-soft dark:bg-purple-950/60 text-usm-purple dark:text-purple-300 hover:bg-usm-purple hover:text-white text-xs font-semibold transition cursor-pointer">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span class="hidden sm:inline">Muat Naik Excel/CSV</span>
+                    <input type="file" accept=".xlsx,.xls,.csv" onchange="handleGlobalUpload(event)" class="hidden" />
+                </label>
+
+                <button onclick="toggleTheme()" id="themeToggleBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Tukar Mod Gelap/Cerah">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Utama: Sidebar + Kandungan -->
+    <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
+        <!-- Backdrop Sidebar Mudah Alih -->
+        <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="mainSidebar" class="fixed lg:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+            <!-- Navigasi Modul -->
+            <nav class="p-3 flex-1 overflow-y-auto space-y-1">
+                <p class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Modul Utama</p>
+                <button id="navBtn-dashboard" onclick="switchModule('dashboard')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold tab-active transition cursor-pointer">
+                    <i class="fa-solid fa-gauge-high w-4 text-center"></i>
+                    <span>Dashboard Utama</span>
+                </button>
+                <button id="navBtn-smu" onclick="switchModule('smu')" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-usm-soft dark:hover:bg-slate-800 transition cursor-pointer">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-users w-4 text-center"></i>
+                        <span>Senarai Pelajar SMU</span>
+                    </span>
+                    <span id="badgeSMU" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                </button>
+                <button id="navBtn-aktif" onclick="switchModule('aktif')" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-usm-soft dark:hover:bg-slate-800 transition cursor-pointer">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-user-check w-4 text-center"></i>
+                        <span>Pelajar Aktif UG</span>
+                    </span>
+                    <span id="badgeAktif" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                </button>
+                <button id="navBtn-pa-akademik" onclick="switchModule('pa-akademik')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-usm-soft dark:hover:bg-slate-800 transition cursor-pointer">
+                    <i class="fa-solid fa-user-tie w-4 text-center"></i>
+                    <span>PA Akademik</span>
+                </button>
+            </nav>
+
+            <!-- Status Sumber Data -->
+            <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 text-[11px] space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Data Sampel
+                    </span>
+                </div>
+                <p id="dataSourceMeta" class="text-slate-500 dark:text-slate-400 truncate">Sedia menerima fail Excel/CSV</p>
+            </div>
+        </aside>
+
+        <!-- Ruang Kandungan Utama -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 space-y-5">
+            <!-- Bar Tab Pantas -->
+            <nav class="bg-white dark:bg-slate-900 p-1.5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-wrap gap-1.5 no-print">
+                <button id="topTab-dashboard" onclick="switchModule('dashboard')" class="tab-active flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+                    <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+                </button>
+                <button id="topTab-smu" onclick="switchModule('smu')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <i class="fa-solid fa-users"></i><span>SMU (SEM 261)</span>
+                </button>
+                <button id="topTab-aktif" onclick="switchModule('aktif')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <i class="fa-solid fa-user-check"></i><span>Pelajar Aktif</span>
+                </button>
+                <button id="topTab-pa-akademik" onclick="switchModule('pa-akademik')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <i class="fa-solid fa-user-tie"></i><span>PA Akademik</span>
+                </button>
+            </nav>
+
+            <!-- MODUL 0: DASHBOARD UTAMA -->
+            <section id="tabDashboard" class="space-y-5">
+                <!-- Executive Hero Banner -->
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2B1752] via-usm-purple to-[#7C53C3] text-white p-6 sm:p-7 shadow-xl shadow-usm-purple/20 border border-white/10">
+                    <!-- Decorative Ambient Orbs -->
+                    <div class="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-usm-gold/25 blur-3xl"></div>
+                    <div class="pointer-events-none absolute -bottom-24 left-10 w-64 h-64 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
+                    <div class="pointer-events-none absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0); background-size: 22px 22px;"></div>
+
+                    <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                        <div class="space-y-2.5 max-w-2xl">
+                            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-white/15 backdrop-blur-md text-usm-gold px-3.5 py-1.5 rounded-full border border-white/20 shadow-sm">
+                                <i class="fa-solid fa-crown text-[10px]"></i> Papan Pemuka Eksekutif • PPSM USM
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                                Ringkasan Prestasi &amp; Data Prasiswazah
+                            </h2>
+                            <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
+                                Pantau prestasi akademik pelajar, agihan Penasihat Akademik, senarai SMU (SEM 261), dan status pelajar aktif UG secara menyeluruh dalam satu paparan moden.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5 no-print shrink-0">
+                            <button onclick="switchModule('pa-akademik'); switchPASubTab('semakan');" class="inline-flex items-center gap-2 bg-gradient-to-r from-usm-gold to-amber-400 hover:from-amber-400 hover:to-usm-gold text-usm-dark font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/25 transition hover:-translate-y-0.5 cursor-pointer">
+                                <i class="fa-solid fa-magnifying-glass"></i> Semak Pelajar
+                            </button>
+                            <button onclick="switchModule('pa-akademik'); switchPASubTab('dir');" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs px-4 py-2.5 rounded-xl border border-white/25 transition hover:-translate-y-0.5 cursor-pointer">
+                                <i class="fa-solid fa-user-tie"></i> Direktori PA
+                            </button>
+                            <button onclick="window.print()" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold text-xs px-4 py-2.5 rounded-xl border border-white/20 transition cursor-pointer">
+                                <i class="fa-solid fa-print"></i> Cetak
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kad KPI Moden -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <!-- KPI 1: Jumlah Pelajar -->
+                    <div class="group relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm card-hover">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-usm-purple to-violet-500"></div>
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Jumlah Pelajar</p>
+                                <p id="dashTotalStudents" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5 tracking-tight">0</p>
+                                <span class="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold text-usm-purple dark:text-purple-300 bg-usm-soft dark:bg-purple-950/60 px-2 py-0.5 rounded-full">
+                                    <i class="fa-solid fa-layer-group text-[10px]"></i>
+                                    <span id="dashProgramCount">0 program aktif</span>
+                                </span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-usm-purple to-violet-600 text-white shadow-md shadow-usm-purple/25 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-user-graduate text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: Purata PNGK -->
+                    <div class="group relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm card-hover">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Purata PNGK</p>
+                                <p id="dashAvgCGPA" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5 tracking-tight">0.00</p>
+                                <span class="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">
+                                    <i class="fa-solid fa-award text-[10px]"></i>
+                                    <span id="dashDeanPct">0% Senarai Dekan</span>
+                                </span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-chart-line text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Purata Seliaan / PA -->
+                    <div onclick="switchModule('pa-akademik')" class="group relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm card-hover cursor-pointer">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-usm-gold to-orange-400"></div>
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Purata Seliaan / PA</p>
+                                <p id="dashAvgPerPA" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5 tracking-tight">0</p>
+                                <span class="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">
+                                    <i class="fa-solid fa-user-tie text-[10px]"></i>
+                                    <span id="dashPASummary">0 PA aktif</span>
+                                </span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-scale-balanced text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: Pintasan SMU & Aktif UG -->
+                    <div class="relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm card-hover flex flex-col justify-between gap-2.5">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 to-indigo-500"></div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-database text-sky-500"></i> Pangkalan Data Lain
+                        </p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="switchModule('smu')" class="group text-left p-2.5 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/50 dark:to-indigo-950/40 border border-purple-100 dark:border-purple-900/50 hover:border-usm-purple/40 transition cursor-pointer">
+                                <div class="flex items-center justify-between text-usm-purple dark:text-purple-300">
+                                    <span class="text-[10px] font-bold uppercase">SMU 261</span>
+                                    <i class="fa-solid fa-users text-[11px] opacity-75 group-hover:translate-x-0.5 transition-transform"></i>
+                                </div>
+                                <span id="dashSMUCount" class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">0</span>
+                            </button>
+                            <button onclick="switchModule('aktif')" class="group text-left p-2.5 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/40 border border-amber-100 dark:border-amber-900/50 hover:border-amber-400/60 transition cursor-pointer">
+                                <div class="flex items-center justify-between text-amber-700 dark:text-amber-300">
+                                    <span class="text-[10px] font-bold uppercase">Aktif UG</span>
+                                    <i class="fa-solid fa-user-check text-[11px] opacity-75 group-hover:translate-x-0.5 transition-transform"></i>
+                                </div>
+                                <span id="dashAktifCount" class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">0</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carta -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/60">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Taburan Prestasi PNGK</h3>
+                                <p class="text-[11px] text-slate-500">Pengkelasan pencapaian akademik semasa</p>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full"><canvas id="dashCgpaChart"></canvas></div>
+                    </div>
+                    <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-usm-purple/15 to-violet-500/15 text-usm-purple dark:text-purple-300 flex items-center justify-center border border-purple-200/60 dark:border-purple-800/60">
+                                <i class="fa-solid fa-chart-column"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Enrolmen Mengikut Program</h3>
+                                <p class="text-[11px] text-slate-500">Bilangan pelajar berdaftar bagi setiap kod program</p>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full"><canvas id="dashProgramChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Senarai Tindakan -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="px-5 py-3.5 bg-gradient-to-r from-rose-50/80 to-transparent dark:from-rose-950/30 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950/80 flex items-center justify-center text-xs"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                                Pelajar Perhatian (PNGK &lt; 2.00)
+                            </h3>
+                            <button onclick="filterByRiskStatus('risk')" class="text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                                Lihat Semua <i class="fa-solid fa-arrow-right ml-0.5 text-[10px]"></i>
+                            </button>
+                        </div>
+                        <div id="dashRiskList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 to-transparent dark:from-emerald-950/30 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 flex items-center justify-center text-xs"><i class="fa-solid fa-trophy"></i></span>
+                                Top 5 Pelajar Cemerlang
+                            </h3>
+                            <button onclick="filterByRiskStatus('dean')" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                                Senarai Dekan <i class="fa-solid fa-arrow-right ml-0.5 text-[10px]"></i>
+                            </button>
+                        </div>
+                        <div id="dashTopStudentsList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODUL 1: SENARAI PELAJAR SMU (SEM 261) -->
+            <section id="tabSMU" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-usm-purple dark:text-purple-300">Senarai Pelajar SMU (SEM 261)</h2>
+                        <p id="smuMeta" class="text-xs text-slate-500">Muat naik fail PELAJAR AKTIF - SEM 261 (.xls/.xlsx/.csv).</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-usm-purple hover:bg-usm-dark text-white text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-upload"></i> Muat Naik SMU
+                            <input type="file" accept=".xls,.xlsx,.csv" onchange="handleDatasetUpload(event, 'smu')" class="hidden" />
+                        </label>
+                        <button onclick="openDynamicRowModal('smu', -1)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Tambah Rekod
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-usm-gold hover:bg-usm-goldDark text-usm-dark text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Cetak
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+                    <input id="smuSearchInput" type="text" oninput="renderDynamicTable('smu')" placeholder="Cari dalam senarai SMU..." class="w-full sm:w-80 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                    <div id="smuTableContainer" class="overflow-x-auto"></div>
+                </div>
+            </section>
+
+            <!-- MODUL 2: PELAJAR AKTIF UG -->
+            <section id="tabAktif" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-usm-purple dark:text-purple-300">Senarai Pelajar Aktif UG</h2>
+                        <p id="aktifMeta" class="text-xs text-slate-500">Muat naik fail PELAJAR AKTIF-UG (.xls/.xlsx/.csv).</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-usm-purple hover:bg-usm-dark text-white text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-upload"></i> Muat Naik Pelajar Aktif
+                            <input type="file" accept=".xls,.xlsx,.csv" onchange="handleDatasetUpload(event, 'aktif')" class="hidden" />
+                        </label>
+                        <button onclick="openDynamicRowModal('aktif', -1)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Tambah Rekod
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-usm-gold hover:bg-usm-goldDark text-usm-dark text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Cetak
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+                    <input id="aktifSearchInput" type="text" oninput="renderDynamicTable('aktif')" placeholder="Cari dalam senarai Pelajar Aktif..." class="w-full sm:w-80 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                    <div id="aktifTableContainer" class="overflow-x-auto"></div>
+                </div>
+            </section>
+
+            <!-- MODUL 3: PA AKADEMIK (TERMASUK SEMAKAN PA, DIREKTORI & STATISTIK) -->
+            <section id="tabPAAkademik" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-usm-purple dark:text-purple-300">PA Akademik &amp; Semakan Pelajar</h2>
+                        <p class="text-xs text-slate-500">Semak pelajar, urus direktori Penasihat Akademik, dan lihat statistik beban kerja.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
+                            <button id="paSubBtnSemakan" onclick="switchPASubTab('semakan')" class="px-3 py-1.5 rounded-lg text-xs font-semibold tab-active transition cursor-pointer">
+                                <i class="fa-solid fa-magnifying-glass mr-1"></i>Semakan PA
+                            </button>
+                            <button id="paSubBtnDir" onclick="switchPASubTab('dir')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">
+                                <i class="fa-solid fa-user-tie mr-1"></i>Direktori PA
+                            </button>
+                            <button id="paSubBtnStats" onclick="switchPASubTab('stats')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer">
+                                <i class="fa-solid fa-chart-column mr-1"></i>Statistik
+                            </button>
+                        </div>
+                        <button onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-usm-purple hover:bg-usm-dark text-white text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Tambah Pelajar
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-usm-gold hover:bg-usm-goldDark text-usm-dark text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Cetak
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Semakan PA -->
+                <div id="paSemakanPanel" class="space-y-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <div class="md:col-span-4 relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                                <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Cari No. Matrik, Nama Pelajar atau PA..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-usm-purple" />
+                            </div>
+                            <select id="programFilter" onchange="applyFilters()" class="md:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                            <select id="yearFilter" onchange="applyFilters()" class="md:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                            <select id="statusFilter" onchange="applyFilters()" class="md:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <option value="">Semua Status PNGK</option>
+                                <option value="dean">Senarai Dekan (≥ 3.50)</option>
+                                <option value="good">Baik (3.00 - 3.49)</option>
+                                <option value="satisfactory">Memuaskan (2.00 - 2.99)</option>
+                                <option value="risk">Perhatian (&lt; 2.00)</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span id="resultCountLabel" class="text-slate-500 font-medium">Memaparkan 0 rekod</span>
+                            <div class="flex items-center gap-2 no-print">
+                                <button onclick="setStudentViewMode('card')" id="btnViewCard" class="px-2.5 py-1.5 rounded-lg bg-usm-purple text-white font-semibold cursor-pointer"><i class="fa-solid fa-grip mr-1"></i>Kad</button>
+                                <button onclick="setStudentViewMode('table')" id="btnViewTable" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold cursor-pointer"><i class="fa-solid fa-table mr-1"></i>Jadual</button>
+                                <button onclick="exportFilteredCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer"><i class="fa-solid fa-download mr-1"></i>Eksport CSV</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="studentResultsContainer"></div>
+                </div>
+
+                <!-- Sub-tab: Direktori PA -->
+                <div id="paDirectoryPanel" class="hidden space-y-3">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm">
+                        <input id="paSearchInput" type="text" oninput="renderPADirectory()" placeholder="Cari nama Penasihat Akademik..." class="w-full sm:w-80 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-usm-purple" />
+                    </div>
+                    <div id="paDirectoryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                </div>
+
+                <!-- Sub-tab: Statistik -->
+                <div id="paStatsPanel" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                        <h3 class="text-sm font-bold mb-3">Taburan Mengikut Tahun</h3>
+                        <div class="relative h-64 w-full"><canvas id="yearChart"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                        <h3 class="text-sm font-bold mb-3">Top 10 Beban Kerja PA</h3>
+                        <div class="relative h-64 w-full"><canvas id="topPAChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal PA -->
+    <div id="paModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 id="paModalTitle" class="text-base font-extrabold text-usm-purple dark:text-purple-300">Senarai Pelajar</h3>
+                    <p id="paModalSubtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-usm-gold hover:bg-usm-goldDark text-usm-dark text-xs font-bold cursor-pointer">
+                        <i class="fa-solid fa-print"></i> Cetak
+                    </button>
+                    <button onclick="closePAModal()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="paModalBody" class="p-4 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+        </div>
+    </div>
+
+    <!-- Modal Command Palette (Ctrl + K) -->
+    <div id="commandPalette" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-start justify-center pt-20 p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                <input id="commandSearchInput" type="text" oninput="renderCommandResults()" placeholder="Cari modul, pelajar, atau PA..." class="flex-1 bg-transparent text-sm focus:outline-none" />
+                <button onclick="closeCommandPalette()" class="text-[11px] font-bold text-slate-400 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 cursor-pointer">ESC</button>
+            </div>
+            <div id="commandResultsList" class="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+        </div>
+    </div>
+
+    <!-- Modal Edit / Tambah Rekod (Pelajar / SMU / Aktif / PA) -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="editModalTitle" class="text-base font-extrabold text-usm-purple dark:text-purple-300">Edit Rekod</h3>
+                <button onclick="closeEditModal()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="editModalForm" onsubmit="submitEditModal(event)" class="p-4 overflow-y-auto space-y-3">
+                <div id="editModalFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-usm-purple hover:bg-usm-dark text-white text-xs font-bold cursor-pointer">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pengesahan Padam (Ganti confirm()) -->
+    <div id="confirmDeleteModal" class="fixed inset-0 z-[55] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <div>
+                    <h3 id="confirmDeleteTitle" class="text-sm font-extrabold text-slate-900 dark:text-white">Sahkan Padam Rekod</h3>
+                    <p id="confirmDeleteMessage" class="text-xs text-slate-500 mt-1">Adakah anda pasti mahu memadam rekod ini? Tindakan ini tidak boleh dibatalkan.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeConfirmDeleteModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold cursor-pointer">Batal</button>
+                <button onclick="executePendingDelete()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Ya, Padam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // ============================================================
+        // KONFIGURASI & DATA SAMPEL
+        // ============================================================
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbybieiF8BoKARz_HTfW-6H7feoroJmDkmt9CzYRshgFHGYF5F5Q43Y9_65KOnUuqlnh/exec';
+        const STORAGE_URL_KEY = 'ppsm_gsheet_url_v2';
+        const STORAGE_TAB_KEY = 'ppsm_gsheet_tab_v2';
+        const THEME_STORAGE_KEY = 'ppsm_theme_v2';
+
+        const SAMPLE_DATA = [
+            { paName: 'DR. ADILA AIDA BT AZAHAR', paIc: '910927075482', studentName: 'SITI NAJIHAH AUNI BINTI AMIR', matric: '22301759', program: '111 - SAINS ( MATEMATIK )', year: '5', png: '3.19', pngk: '3.37', major: '0054 - MATEMATIK', minor: '0S12 - PSIKOLOGI' },
+            { paName: 'DR. ADILA AIDA BT AZAHAR', paIc: '910927075482', studentName: 'SITI NOOR SYAMSIAH NAJIHAH BINTI FAUZI', matric: '22303971', program: '111 - SAINS ( MATEMATIK )', year: '5', png: '3.04', pngk: '2.75', major: '0054 - MATEMATIK', minor: '0C01 - SAINS KOMPUTER' },
+            { paName: 'DR. ADILA AIDA BT AZAHAR', paIc: '910927075482', studentName: 'SITI NURJANNATUL HUSNA BINTI MOHD. YAZID', matric: '22303657', program: '111 - SAINS ( MATEMATIK )', year: '5', png: '1.90', pngk: '1.95', major: '0054 - MATEMATIK', minor: '0A03 - PENGURUSAN' },
+            { paName: 'PROF. MADYA DR. AHMAD BIN ALI', paIc: '800512075123', studentName: 'NURUL AIN BINTI HASSAN', matric: '22401122', program: '115 - SAINS GUNAAN (MATEMATIK)', year: '3', png: '3.82', pngk: '3.78', major: '0055 - PEMODELAN', minor: '0C01 - SAINS KOMPUTER' },
+            { paName: 'PROF. MADYA DR. AHMAD BIN ALI', paIc: '800512075123', studentName: 'MUHAMMAD DANIAL BIN ROSLI', matric: '22401988', program: '470 - SAINS GUNAAN DALAM STATISTIK GUNAAN', year: '2', png: '3.60', pngk: '3.55', major: '0060 - STATISTIK', minor: '-' },
+            { paName: 'DR. FARAH NABILAH BT ISMAIL', paIc: '880214025432', studentName: 'CHONG WEI JIE', matric: '22500451', program: '471 - SAINS GUNAAN DALAM MATEMATIK DAN EKONOMI', year: '2', png: '3.45', pngk: '3.41', major: '0062 - MAT & EKONOMI', minor: '-' },
+            { paName: 'DR. FARAH NABILAH BT ISMAIL', paIc: '880214025432', studentName: 'ARJUN A/L SUBRAMANIAM', matric: '22600112', program: '472 - SAINS DALAM MATEMATIK', year: '1', png: '3.72', pngk: '3.72', major: '0054 - MATEMATIK', minor: '-' }
+        ];
+
+        let appData = [];
+        let filteredStudents = [];
+        let smuDataset = { headers: [], rows: [], fileName: '' };
+        let aktifDataset = { headers: [], rows: [], fileName: '' };
+        let currentSidebarTab = 'students';
+        let studentViewMode = 'card';
+
+        let dashCgpaChartInstance = null;
+        let dashProgramChartInstance = null;
+        let yearChartInstance = null;
+        let topPAChartInstance = null;
+
+        // ============================================================
+        // BANTUAN UMUM
+        // ============================================================
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/'/g, '&#39;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-usm-purple text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info'}"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function getAcademicStanding(pngkVal) {
+            const n = parseFloat(pngkVal);
+            if (isNaN(n) || n <= 0) return { key: 'na', label: 'Tiada Rekod', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+            if (n >= 3.50) return { key: 'dean', label: 'Senarai Dekan', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' };
+            if (n >= 3.00) return { key: 'good', label: 'Baik', cls: 'bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800' };
+            if (n >= 2.00) return { key: 'satisfactory', label: 'Memuaskan', cls: 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' };
+            return { key: 'risk', label: 'Perhatian', cls: 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800' };
+        }
+
+        function applyTheme(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) btn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        }
+
+        function toggleTheme() {
+            const isDark = !document.documentElement.classList.contains('dark');
+            localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+            renderDashboard();
+            renderStatsAndCharts();
+        }
+
+        function toggleSidebar() {
+            const sb = document.getElementById('mainSidebar');
+            const bd = document.getElementById('sidebarBackdrop');
+            if (!sb || !bd) return;
+            const hidden = sb.classList.contains('-translate-x-full');
+            sb.classList.toggle('-translate-x-full', !hidden);
+            bd.classList.toggle('hidden', !hidden);
+        }
+
+        // ============================================================
+        // NAVIGASI MODUL
+        // ============================================================
+        function switchModule(mod) {
+            const sections = {
+                'dashboard': 'tabDashboard',
+                'smu': 'tabSMU',
+                'aktif': 'tabAktif',
+                'pa-akademik': 'tabPAAkademik'
+            };
+            Object.entries(sections).forEach(([key, id]) => {
+                const sec = document.getElementById(id);
+                if (sec) sec.classList.toggle('hidden', key !== mod);
+                ['navBtn-', 'topTab-'].forEach(prefix => {
+                    const btn = document.getElementById(prefix + key);
+                    if (!btn) return;
+                    if (key === mod) {
+                        btn.classList.add('tab-active');
+                        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+                    } else {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('text-slate-600', 'dark:text-slate-300');
+                    }
+                });
+            });
+
+            if (mod === 'dashboard') renderDashboard();
+            if (mod === 'pa-akademik') { applyFilters(); renderPADirectory(); renderStatsAndCharts(); }
+            if (mod === 'smu') renderDynamicTable('smu');
+            if (mod === 'aktif') renderDynamicTable('aktif');
+
+            if (window.innerWidth < 1024) {
+                const sb = document.getElementById('mainSidebar');
+                const bd = document.getElementById('sidebarBackdrop');
+                if (sb && !sb.classList.contains('-translate-x-full')) {
+                    sb.classList.add('-translate-x-full');
+                    if (bd) bd.classList.add('hidden');
+                }
+            }
+        }
+
+        function switchPASubTab(sub) {
+            const isSemakan = sub === 'semakan';
+            const isDir = sub === 'dir';
+            const isStats = sub === 'stats';
+            document.getElementById('paSemakanPanel')?.classList.toggle('hidden', !isSemakan);
+            document.getElementById('paDirectoryPanel')?.classList.toggle('hidden', !isDir);
+            document.getElementById('paStatsPanel')?.classList.toggle('hidden', !isStats);
+
+            const map = { paSubBtnSemakan: isSemakan, paSubBtnDir: isDir, paSubBtnStats: isStats };
+            Object.entries(map).forEach(([id, active]) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.classList.toggle('tab-active', active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('dark:text-slate-300', !active);
+            });
+            if (isDir) renderPADirectory();
+            if (isStats) renderStatsAndCharts();
+            if (isSemakan) applyFilters();
+        }
+
+        // ============================================================
+        // PENGHURAIAN DATA (EXCEL / CSV / APPS SCRIPT)
+        // ============================================================
+        function parsePPSMRows(rows) {
+            if (!Array.isArray(rows) || rows.length < 2) return [];
+            const headers = rows[0].map(h => String(h || '').trim().toUpperCase());
+            const findCol = (...names) => headers.findIndex(h => names.some(n => h.includes(n)));
+
+            const idxBil = findCol('BIL');
+            const idxPA = findCol('NAMA PENASIHAT', 'PENASIHAT AKADEMIK');
+            const idxPAIC = findCol('NO.KP PA', 'NO. KP PA', 'KP PA');
+            const idxName = findCol('NAMA PELAJAR', 'NAMA');
+            const idxMatric = findCol('NO. MATRIK', 'NO.MATRIK', 'MATRIK');
+            const idxProg = findCol('PROGRAM', 'KOD PROGRAM');
+            const idxYear = findCol('TAHUN');
+            const idxPng = headers.findIndex(h => h === 'PNG');
+            const idxPngk = headers.findIndex(h => h === 'PNGK');
+            const idxMajor = findCol('MAJOR', 'PENGKHUSUSAN');
+            const idxMinor = findCol('MINOR');
+
+            const isFlatTable = idxBil === -1 || (idxMatric !== -1 && idxName !== -1 && idxPA > 1);
+            const result = [];
+            let currentPA = '-';
+            let currentPAIC = '';
+
+            for (let i = 1; i < rows.length; i++) {
+                const r = rows[i];
+                if (!Array.isArray(r) || r.every(c => String(c ?? '').trim() === '')) continue;
+
+                if (isFlatTable) {
+                    const matric = idxMatric >= 0 ? String(r[idxMatric] ?? '').trim() : '';
+                    const studentName = idxName >= 0 ? String(r[idxName] ?? '').replace(/→/g, '').trim() : '';
+                    if (!matric && !studentName) continue;
+                    result.push({
+                        paName: (idxPA >= 0 && r[idxPA]) ? String(r[idxPA]).trim() : '-',
+                        paIc: (idxPAIC >= 0 && r[idxPAIC]) ? String(r[idxPAIC]).trim() : '',
+                        studentName,
+                        matric,
+                        program: (idxProg >= 0 && r[idxProg]) ? String(r[idxProg]).trim() : '-',
+                        year: (idxYear >= 0 && r[idxYear]) ? String(r[idxYear]).trim() : '',
+                        png: (idxPng >= 0 && r[idxPng] !== '') ? String(r[idxPng]).trim() : '',
+                        pngk: (idxPngk >= 0 && r[idxPngk] !== '') ? String(r[idxPngk]).trim() : '',
+                        major: (idxMajor >= 0 && r[idxMajor]) ? String(r[idxMajor]).trim() : '-',
+                        minor: (idxMinor >= 0 && r[idxMinor]) ? String(r[idxMinor]).trim() : '-'
+                    });
+                } else {
+                    const bilVal = String(r[idxBil] ?? '').trim();
+                    if (bilVal !== '') {
+                        currentPA = String(r[idxPA] ?? '-').trim();
+                        currentPAIC = idxPAIC >= 0 ? String(r[idxPAIC] ?? '').trim() : '';
+                    } else {
+                        const rawName = (idxName >= 0 && r[idxName]) ? String(r[idxName]) : String(r[idxPA] ?? '');
+                        const studentName = rawName.replace(/→/g, '').trim();
+                        const matric = idxMatric >= 0 ? String(r[idxMatric] ?? '').trim() : '';
+                        if (!matric && !studentName) continue;
+                        result.push({
+                            paName: currentPA,
+                            paIc: currentPAIC,
+                            studentName,
+                            matric,
+                            program: (idxProg >= 0 && r[idxProg]) ? String(r[idxProg]).trim() : '-',
+                            year: (idxYear >= 0 && r[idxYear]) ? String(r[idxYear]).trim() : '',
+                            png: (idxPng >= 0 && r[idxPng] !== '') ? String(r[idxPng]).trim() : '',
+                            pngk: (idxPngk >= 0 && r[idxPngk] !== '') ? String(r[idxPngk]).trim() : '',
+                            major: (idxMajor >= 0 && r[idxMajor]) ? String(r[idxMajor]).trim() : '-',
+                            minor: (idxMinor >= 0 && r[idxMinor]) ? String(r[idxMinor]).trim() : '-'
+                        });
+                    }
+                }
+            }
+            return result;
+        }
+
+        function updateDataSourceUI(sourceType, metaLabel = '') {
+            const badge = document.getElementById('dataSourceBadge');
+            const meta = document.getElementById('dataSourceMeta');
+            if (badge) {
+                if (sourceType === 'gsheet') {
+                    badge.className = 'inline-flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Google Sheet';
+                } else if (sourceType === 'excel') {
+                    badge.className = 'inline-flex items-center gap-1.5 font-bold text-sky-600 dark:text-sky-400';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-500"></span> Fail Tempatan';
+                } else {
+                    badge.className = 'inline-flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400';
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Data Sampel';
+                }
+            }
+            if (meta && metaLabel) meta.textContent = metaLabel;
+        }
+
+        function initAppWithData(data, sourceType = 'sample', metaLabel = '') {
+            appData = Array.isArray(data) ? data : [];
+            updateDataSourceUI(sourceType, metaLabel);
+            populateFilterDropdowns();
+            applyFilters();
+            renderPADirectory();
+            renderSidebarLists();
+            renderDashboard();
+            renderStatsAndCharts();
+        }
+
+        // ============================================================
+        // GOOGLE SHEET / APPS SCRIPT
+        // ============================================================
+        function openGSheetModal() {
+            const url = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_GSHEET_URL;
+            const tab = localStorage.getItem(STORAGE_TAB_KEY) || 'Data_Pelajar';
+            document.getElementById('gsheetUrlInput').value = url;
+            document.getElementById('gsheetTabInput').value = tab;
+            document.getElementById('gsheetModal').classList.remove('hidden');
+        }
+
+        function closeGSheetModal() {
+            document.getElementById('gsheetModal').classList.add('hidden');
+        }
+
+        function saveAndSyncGSheet() {
+            const url = document.getElementById('gsheetUrlInput').value.trim() || DEFAULT_GSHEET_URL;
+            const tab = document.getElementById('gsheetTabInput').value.trim() || 'Data_Pelajar';
+            localStorage.setItem(STORAGE_URL_KEY, url);
+            localStorage.setItem(STORAGE_TAB_KEY, tab);
+            closeGSheetModal();
+            syncFromGoogleSheet();
+        }
+
+        async function syncFromGoogleSheet() {
+            const url = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_GSHEET_URL;
+            const tab = localStorage.getItem(STORAGE_TAB_KEY) || 'Data_Pelajar';
+            if (!url) {
+                showToast('Tiada pautan Google Sheet ditetapkan.', 'info');
+                return;
+            }
+            showToast('Menyegerak data daripada Google Sheet...', 'info');
+            try {
+                let targetUrl = url;
+                if (url.includes('script.google.com')) {
+                    const sep = url.includes('?') ? '&' : '?';
+                    targetUrl = `${url}${sep}sheet=${encodeURIComponent(tab)}`;
+                    const res = await fetch(targetUrl);
+                    const json = await res.json();
+                    const parsed = parsePPSMRows(json.rows || []);
+                    if (parsed.length > 0) {
+                        initAppWithData(parsed, 'gsheet', `${parsed.length} rekod • ${new Date().toLocaleTimeString()}`);
+                        showToast(`Berjaya segerak ${parsed.length} rekod.`, 'success');
+                    } else {
+                        showToast('Sheet kosong atau tiada rekod ditemui.', 'info');
+                    }
+                } else {
+                    const res = await fetch(targetUrl);
+                    const csvText = await res.text();
+                    const out = Papa.parse(csvText, { skipEmptyLines: true });
+                    const parsed = parsePPSMRows(out.data || []);
+                    if (parsed.length > 0) {
+                        initAppWithData(parsed, 'gsheet', `${parsed.length} rekod • ${new Date().toLocaleTimeString()}`);
+                        showToast(`Berjaya segerak ${parsed.length} rekod.`, 'success');
+                    }
+                }
+            } catch (err) {
+                console.warn('Segerak Google Sheet gagal:', err);
+                showToast('Tidak dapat akses Google Sheet (kekalkan data semasa).', 'error');
+            }
+        }
+
+        async function pushDatasetToGoogleSheet(type) {
+            const ds = type === 'smu' ? smuDataset : aktifDataset;
+            const sheetName = type === 'smu' ? 'Pelajar_SMU' : 'Pelajar_Aktif';
+            const url = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_GSHEET_URL;
+            if (!ds.rows.length) {
+                showToast('Tiada data untuk disimpan. Sila muat naik fail dahulu.', 'info');
+                return;
+            }
+            if (!url.includes('script.google.com')) {
+                showToast('Sila gunakan pautan Apps Script (/exec) untuk fungsi simpan.', 'error');
+                return;
+            }
+            try {
+                showToast(`Menghantar ${ds.rows.length} rekod ke ${sheetName}...`, 'info');
+                const res = await fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify({ sheetName, rows: [ds.headers, ...ds.rows] })
+                });
+                const json = await res.json();
+                if (json.status === 'ok') {
+                    showToast(`Berjaya simpan ke sheet ${sheetName}!`, 'success');
+                } else {
+                    showToast(json.message || 'Ralat menyimpan data.', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal menghantar data ke Google Sheet.', 'error');
+            }
+        }
+
+        // ============================================================
+        // MUAT NAIK FAIL EXCEL / CSV
+        // ============================================================
+        function readFileAsRows(file, callback) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    callback(rows);
+                } catch (err) {
+                    showToast('Gagal membaca fail: ' + err.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function handleGlobalUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const upper = file.name.toUpperCase();
+            if (upper.includes('SEM 261') || upper.includes('SMU')) {
+                handleDatasetUpload(event, 'smu');
+                switchModule('smu');
+                return;
+            }
+            if (upper.includes('AKTIF-UG')) {
+                handleDatasetUpload(event, 'aktif');
+                switchModule('aktif');
+                return;
+            }
+            readFileAsRows(file, rows => {
+                const parsed = parsePPSMRows(rows);
+                if (parsed.length === 0) {
+                    showToast('Tiada rekod pelajar dikesan dalam fail ini.', 'error');
+                    return;
+                }
+                initAppWithData(parsed, 'excel', `${file.name} (${parsed.length} rekod)`);
+                showToast(`Berjaya muat naik ${parsed.length} rekod daripada ${file.name}.`, 'success');
+            });
+            event.target.value = '';
+        }
+
+        function handleDatasetUpload(event, type) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            readFileAsRows(file, rows => {
+                if (rows.length < 2) {
+                    showToast('Fail tidak mempunyai baris data.', 'error');
+                    return;
+                }
+                const ds = { headers: rows[0].map(h => String(h ?? '')), rows: rows.slice(1), fileName: file.name };
+                if (type === 'smu') {
+                    smuDataset = ds;
+                    document.getElementById('smuMeta').innerHTML = `Sumber aktif: <strong>${escapeHtml(file.name)}</strong> (${ds.rows.length} rekod).`;
+                    document.getElementById('badgeSMU').textContent = ds.rows.length;
+                } else {
+                    aktifDataset = ds;
+                    document.getElementById('aktifMeta').innerHTML = `Sumber aktif: <strong>${escapeHtml(file.name)}</strong> (${ds.rows.length} rekod).`;
+                    document.getElementById('badgeAktif').textContent = ds.rows.length;
+                }
+                renderDynamicTable(type);
+                renderDashboard();
+                showToast(`Berjaya muat naik ${ds.rows.length} rekod (${file.name}).`, 'success');
+            });
+            event.target.value = '';
+        }
+
+        function renderDynamicTable(type) {
+            const ds = type === 'smu' ? smuDataset : aktifDataset;
+            const container = document.getElementById(type === 'smu' ? 'smuTableContainer' : 'aktifTableContainer');
+            const q = (document.getElementById(type === 'smu' ? 'smuSearchInput' : 'aktifSearchInput')?.value || '').trim().toLowerCase();
+            if (!container) return;
+
+            if (!ds.rows.length) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Belum ada data dimuat naik. Sila gunakan butang Muat Naik atau Tambah Rekod di atas.</div>`;
+                return;
+            }
+            const indexed = ds.rows.map((row, idx) => ({ row, idx }));
+            const filtered = q ? indexed.filter(item => item.row.some(c => String(c ?? '').toLowerCase().includes(q))) : indexed;
+            const slice = filtered.slice(0, 150);
+
+            container.innerHTML = `
+                <p class="text-[11px] text-slate-500 mb-2">Memaparkan ${slice.length} daripada ${filtered.length} rekod.</p>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                            ${ds.headers.map(h => `<th class="px-3 py-2 font-bold whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}
+                            <th class="px-3 py-2 font-bold whitespace-nowrap text-right no-print">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        ${slice.map(item => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            ${ds.headers.map((_, i) => `<td class="px-3 py-2 whitespace-nowrap">${escapeHtml(item.row[i] ?? '')}</td>`).join('')}
+                            <td class="px-3 py-2 whitespace-nowrap text-right no-print">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="openDynamicRowModal('${type}', ${item.idx})" class="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300 hover:bg-sky-600 hover:text-white transition cursor-pointer" title="Edit Rekod"><i class="fa-solid fa-pen-to-square text-[11px]"></i></button>
+                                    <button onclick="confirmDeleteDynamicRow('${type}', ${item.idx})" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white transition cursor-pointer" title="Padam Rekod"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                                </div>
+                            </td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+        }
+
+        // ============================================================
+        // SEMAKAN PELAJAR, PENAPIS & EKSPORT
+        // ============================================================
+        function populateFilterDropdowns() {
+            const progEl = document.getElementById('programFilter');
+            const yearEl = document.getElementById('yearFilter');
+            if (progEl) {
+                const progs = [...new Set(appData.map(s => s.program).filter(v => v && v !== '-'))].sort();
+                progEl.innerHTML = `<option value="">Semua Program</option>` + progs.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+            }
+            if (yearEl) {
+                const years = [...new Set(appData.map(s => s.year).filter(Boolean))].sort();
+                yearEl.innerHTML = `<option value="">Semua Tahun</option>` + years.map(y => `<option value="${escapeAttr(y)}">Tahun ${escapeHtml(y)}</option>`).join('');
+            }
+        }
+
+        function applyFilters() {
+            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const prog = document.getElementById('programFilter')?.value || '';
+            const year = document.getElementById('yearFilter')?.value || '';
+            const status = document.getElementById('statusFilter')?.value || '';
+
+            filteredStudents = appData.filter(s => {
+                const matchQ = !q || [s.studentName, s.matric, s.paName, s.program].some(v => String(v || '').toLowerCase().includes(q));
+                const matchProg = !prog || s.program === prog;
+                const matchYear = !year || String(s.year) === year;
+                const matchStatus = !status || getAcademicStanding(s.pngk).key === status;
+                return matchQ && matchProg && matchYear && matchStatus;
+            });
+
+            const lbl = document.getElementById('resultCountLabel');
+            if (lbl) lbl.textContent = `Memaparkan ${filteredStudents.length} daripada ${appData.length} rekod`;
+            renderStudentResults();
+        }
+
+        function setStudentViewMode(mode) {
+            studentViewMode = mode;
+            const c = document.getElementById('btnViewCard');
+            const t = document.getElementById('btnViewTable');
+            if (c && t) {
+                c.className = mode === 'card' ? 'px-2.5 py-1.5 rounded-lg bg-usm-purple text-white font-semibold cursor-pointer' : 'px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold cursor-pointer';
+                t.className = mode === 'table' ? 'px-2.5 py-1.5 rounded-lg bg-usm-purple text-white font-semibold cursor-pointer' : 'px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold cursor-pointer';
+            }
+            renderStudentResults();
+        }
+
+        function renderStudentResults() {
+            const container = document.getElementById('studentResultsContainer');
+            if (!container) return;
+            if (!filteredStudents.length) {
+                container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-xs text-slate-400">Tiada rekod pelajar sepadan dengan carian.</div>`;
+                return;
+            }
+            if (studentViewMode === 'table') {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto shadow-sm">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                                    <th class="px-3 py-2.5 font-bold">No. Matrik</th>
+                                    <th class="px-3 py-2.5 font-bold">Nama Pelajar</th>
+                                    <th class="px-3 py-2.5 font-bold">Program</th>
+                                    <th class="px-3 py-2.5 font-bold">Tahun</th>
+                                    <th class="px-3 py-2.5 font-bold">PNGK</th>
+                                    <th class="px-3 py-2.5 font-bold">Penasihat Akademik</th>
+                                    <th class="px-3 py-2.5 font-bold text-right no-print">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                ${filteredStudents.map(s => {
+                                    const st = getAcademicStanding(s.pngk);
+                                    const realIdx = appData.indexOf(s);
+                                    return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                        <td class="px-3 py-2 font-bold text-usm-purple dark:text-purple-300">${escapeHtml(s.matric)}</td>
+                                        <td class="px-3 py-2 font-semibold">${escapeHtml(s.studentName)}</td>
+                                        <td class="px-3 py-2">${escapeHtml(s.program)}</td>
+                                        <td class="px-3 py-2">${escapeHtml(s.year || '-')}</td>
+                                        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-md font-bold ${st.cls}">${escapeHtml(s.pngk || '-')}</span></td>
+                                        <td class="px-3 py-2">${escapeHtml(s.paName)}</td>
+                                        <td class="px-3 py-2 text-right whitespace-nowrap no-print">
+                                            <div class="inline-flex items-center gap-1">
+                                                <button onclick="openEditStudentModal(${realIdx})" class="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300 hover:bg-sky-600 hover:text-white transition cursor-pointer" title="Edit Pelajar"><i class="fa-solid fa-pen-to-square text-[11px]"></i></button>
+                                                <button onclick="confirmDeleteStudent(${realIdx})" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white transition cursor-pointer" title="Padam Pelajar"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${filteredStudents.map(s => {
+                const st = getAcademicStanding(s.pngk);
+                const realIdx = appData.indexOf(s);
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm card-hover flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-[11px] font-extrabold text-usm-purple dark:text-purple-300 bg-usm-soft dark:bg-purple-950/60 px-2 py-0.5 rounded-md">${escapeHtml(s.matric)}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st.cls}">PNGK ${escapeHtml(s.pngk || '-')} • ${st.label}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(s.studentName)}</h4>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(s.program)} ${s.year ? `• Tahun ${escapeHtml(s.year)}` : ''}</p>
+                        </div>
+                        <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[10px] uppercase font-bold text-slate-400">Penasihat Akademik</p>
+                                <p class="text-xs font-semibold truncate">${escapeHtml(s.paName)}</p>
+                            </div>
+                            <div class="inline-flex items-center gap-1 shrink-0 no-print">
+                                <button onclick="copyStudent('${escapeAttr(s.matric)}')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-usm-purple hover:text-white transition cursor-pointer" title="Salin Maklumat">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                                <button onclick="openEditStudentModal(${realIdx})" class="p-2 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300 hover:bg-sky-600 hover:text-white transition cursor-pointer" title="Edit Pelajar">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeleteStudent(${realIdx})" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white transition cursor-pointer" title="Padam Pelajar">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('')}</div>`;
+        }
+
+        function copyStudent(matric) {
+            const s = appData.find(x => x.matric === matric);
+            if (!s) return;
+            const text = `Nama: ${s.studentName}\nNo. Matrik: ${s.matric}\nProgram: ${s.program}\nPNGK: ${s.pngk || '-'}\nPA: ${s.paName}`;
+            navigator.clipboard?.writeText(text).then(() => showToast('Maklumat pelajar disalin.', 'success'));
+        }
+
+        function exportFilteredCSV() {
+            if (!filteredStudents.length) {
+                showToast('Tiada rekod untuk dieksport.', 'info');
+                return;
+            }
+            const headers = ['NO. MATRIK', 'NAMA PELAJAR', 'PROGRAM', 'TAHUN', 'PNG', 'PNGK', 'PENASIHAT AKADEMIK'];
+            const rows = filteredStudents.map(s => [s.matric, s.studentName, s.program, s.year, s.png, s.pngk, s.paName]);
+            const csv = Papa.unparse({ fields: headers, data: rows });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Semakan_PA_PPSM.csv';
+            a.click();
+            showToast('Fail CSV berjaya dimuat turun.', 'success');
+        }
+
+        function filterByRiskStatus(statusKey) {
+            switchModule('pa-akademik');
+            switchPASubTab('semakan');
+            const sel = document.getElementById('statusFilter');
+            if (sel) sel.value = statusKey;
+            applyFilters();
+        }
+
+        // ============================================================
+        // DIREKTORI PA & SIDEBAR
+        // ============================================================
+        function getGroupedPAs() {
+            const map = {};
+            appData.forEach(s => {
+                const name = s.paName || '-';
+                if (!map[name]) map[name] = { name, ic: s.paIc || '', students: [] };
+                map[name].students.push(s);
+            });
+            return Object.values(map).sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        function renderPADirectory() {
+            const grid = document.getElementById('paDirectoryGrid');
+            if (!grid) return;
+            const q = (document.getElementById('paSearchInput')?.value || '').trim().toLowerCase();
+            const pas = getGroupedPAs().filter(p => !q || p.name.toLowerCase().includes(q));
+            grid.innerHTML = pas.map(p => {
+                const valid = p.students.map(s => parseFloat(s.pngk)).filter(n => !isNaN(n) && n > 0);
+                const avg = valid.length ? (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2) : '-';
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm card-hover flex items-center justify-between gap-3">
+                        <div onclick="openPAModal('${escapeAttr(p.name)}')" class="min-w-0 flex-1 cursor-pointer">
+                            <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${p.students.length} pelajar • Purata PNGK: <strong>${avg}</strong></p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 no-print">
+                            <button onclick="openEditPAModal('${escapeAttr(p.name)}')" class="p-2 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300 hover:bg-sky-600 hover:text-white transition cursor-pointer" title="Edit Nama PA"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button onclick="confirmDeletePA('${escapeAttr(p.name)}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white transition cursor-pointer" title="Padam PA"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function openPAModal(paName) {
+            const pa = getGroupedPAs().find(p => p.name === paName);
+            if (!pa) return;
+            document.getElementById('paModalTitle').textContent = pa.name;
+            document.getElementById('paModalSubtitle').textContent = `${pa.students.length} pelajar seliaan`;
+            document.getElementById('paModalBody').innerHTML = pa.students.map(s => {
+                const realIdx = appData.indexOf(s);
+                return `
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold truncate">${escapeHtml(s.studentName)}</p>
+                        <p class="text-[11px] text-slate-500">${escapeHtml(s.matric)} • ${escapeHtml(s.program)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-md ${getAcademicStanding(s.pngk).cls}">${escapeHtml(s.pngk || '-')}</span>
+                        <button onclick="closePAModal(); openEditStudentModal(${realIdx})" class="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 hover:bg-sky-600 hover:text-white transition cursor-pointer no-print" title="Edit"><i class="fa-solid fa-pen-to-square text-[11px]"></i></button>
+                        <button onclick="closePAModal(); confirmDeleteStudent(${realIdx})" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer no-print" title="Padam"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('paModal').classList.remove('hidden');
+        }
+
+        function closePAModal() {
+            document.getElementById('paModal').classList.add('hidden');
+        }
+
+        function switchSidebarTab(tab) {
+            currentSidebarTab = tab;
+            const sBtn = document.getElementById('sbTabStudents');
+            const pBtn = document.getElementById('sbTabPA');
+            if (sBtn && pBtn) {
+                sBtn.className = tab === 'students' ? 'py-1.5 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 text-usm-purple dark:text-purple-300 shadow-sm transition cursor-pointer' : 'py-1.5 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 transition cursor-pointer';
+                pBtn.className = tab === 'pa' ? 'py-1.5 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 text-usm-purple dark:text-purple-300 shadow-sm transition cursor-pointer' : 'py-1.5 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 transition cursor-pointer';
+            }
+            renderSidebarLists();
+        }
+
+        function renderSidebarLists() {
+            const container = document.getElementById('sidebarListContainer');
+            if (!container) return;
+            const q = (document.getElementById('sidebarSearchInput')?.value || '').trim().toLowerCase();
+            const pas = getGroupedPAs();
+            const sbCountStudents = document.getElementById('sbCountStudents');
+            const sbCountPA = document.getElementById('sbCountPA');
+            if (sbCountStudents) sbCountStudents.textContent = appData.length;
+            if (sbCountPA) sbCountPA.textContent = pas.length;
+            if (currentSidebarTab === 'students') {
+                const list = appData.filter(s => !q || s.studentName.toLowerCase().includes(q) || s.matric.toLowerCase().includes(q)).slice(0, 80);
+                container.innerHTML = list.map(s => `
+                    <button onclick="selectStudentFromSidebar('${escapeAttr(s.matric)}')" class="w-full text-left px-3 py-2 hover:bg-usm-soft/60 dark:hover:bg-slate-800 transition cursor-pointer">
+                        <p class="text-[11px] font-bold truncate">${escapeHtml(s.studentName)}</p>
+                        <p class="text-[10px] text-slate-500 truncate">${escapeHtml(s.matric)} • PNGK ${escapeHtml(s.pngk || '-')}</p>
+                    </button>`).join('') || `<p class="p-4 text-[11px] text-slate-400 text-center">Tiada rekod.</p>`;
+            } else {
+                const list = pas.filter(p => !q || p.name.toLowerCase().includes(q));
+                container.innerHTML = list.map(p => `
+                    <button onclick="openPAModal('${escapeAttr(p.name)}')" class="w-full text-left px-3 py-2 hover:bg-usm-soft/60 dark:hover:bg-slate-800 transition flex items-center justify-between gap-2 cursor-pointer">
+                        <span class="text-[11px] font-semibold truncate">${escapeHtml(p.name)}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 shrink-0">${p.students.length}</span>
+                    </button>`).join('') || `<p class="p-4 text-[11px] text-slate-400 text-center">Tiada PA.</p>`;
+            }
+        }
+
+        function selectStudentFromSidebar(matric) {
+            switchModule('pa-akademik');
+            switchPASubTab('semakan');
+            const inp = document.getElementById('searchInput');
+            if (inp) inp.value = matric;
+            applyFilters();
+        }
+
+        // ============================================================
+        // PENGURUSAN EDIT & PADAM (PELAJAR, SMU, AKTIF, PA)
+        // ============================================================
+        let currentEditContext = null;
+        let pendingDeleteAction = null;
+
+        function closeEditModal() {
+            document.getElementById('editModal')?.classList.add('hidden');
+            currentEditContext = null;
+        }
+
+        function closeConfirmDeleteModal() {
+            document.getElementById('confirmDeleteModal')?.classList.add('hidden');
+            pendingDeleteAction = null;
+        }
+
+        function openConfirmDeleteModal(title, message, onConfirm) {
+            document.getElementById('confirmDeleteTitle').textContent = title;
+            document.getElementById('confirmDeleteMessage').textContent = message;
+            pendingDeleteAction = onConfirm;
+            document.getElementById('confirmDeleteModal').classList.remove('hidden');
+        }
+
+        function executePendingDelete() {
+            if (typeof pendingDeleteAction === 'function') pendingDeleteAction();
+            closeConfirmDeleteModal();
+        }
+
+        function refreshAllViews() {
+            populateFilterDropdowns();
+            applyFilters();
+            renderPADirectory();
+            renderSidebarLists();
+            renderDashboard();
+            renderStatsAndCharts();
+        }
+
+        function openAddStudentModal() {
+            openEditStudentModal(-1);
+        }
+
+        function openEditStudentModal(idx) {
+            const isNew = idx < 0;
+            const s = isNew ? { matric: '', studentName: '', program: '', year: '', png: '', pngk: '', major: '', minor: '', paName: '', paIc: '' } : appData[idx];
+            if (!s) return;
+            currentEditContext = { type: 'student', idx };
+            document.getElementById('editModalTitle').textContent = isNew ? 'Tambah Pelajar Baharu' : `Edit Pelajar: ${s.matric}`;
+            const fields = [
+                { key: 'matric', label: 'No. Matrik', val: s.matric },
+                { key: 'studentName', label: 'Nama Pelajar', val: s.studentName },
+                { key: 'program', label: 'Program', val: s.program },
+                { key: 'year', label: 'Tahun', val: s.year },
+                { key: 'png', label: 'PNG', val: s.png },
+                { key: 'pngk', label: 'PNGK', val: s.pngk },
+                { key: 'paName', label: 'Nama Penasihat Akademik', val: s.paName },
+                { key: 'paIc', label: 'No. KP PA', val: s.paIc }
+            ];
+            document.getElementById('editModalFields').innerHTML = fields.map(f => `
+                <label class="block space-y-1">
+                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">${escapeHtml(f.label)}</span>
+                    <input name="${f.key}" value="${escapeAttr(f.val)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-usm-purple" />
+                </label>`).join('');
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function confirmDeleteStudent(idx) {
+            const s = appData[idx];
+            if (!s) return;
+            openConfirmDeleteModal(
+                'Padam Rekod Pelajar',
+                `Padam ${s.studentName} (${s.matric}) daripada senarai?`,
+                () => {
+                    appData.splice(idx, 1);
+                    refreshAllViews();
+                    showToast('Rekod pelajar berjaya dipadam.', 'success');
+                }
+            );
+        }
+
+        function openDynamicRowModal(dsType, rowIdx) {
+            const ds = dsType === 'smu' ? smuDataset : aktifDataset;
+            if (!ds.headers.length) {
+                ds.headers = ['NO. MATRIK', 'NAMA PELAJAR', 'PROGRAM', 'TAHUN'];
+            }
+            const isNew = rowIdx < 0;
+            const row = isNew ? ds.headers.map(() => '') : (ds.rows[rowIdx] || ds.headers.map(() => ''));
+            currentEditContext = { type: 'dynamic', dsType, rowIdx };
+            document.getElementById('editModalTitle').textContent = isNew
+                ? `Tambah Rekod (${dsType === 'smu' ? 'SMU' : 'Pelajar Aktif'})`
+                : `Edit Rekod (${dsType === 'smu' ? 'SMU' : 'Pelajar Aktif'})`;
+            document.getElementById('editModalFields').innerHTML = ds.headers.map((h, i) => `
+                <label class="block space-y-1">
+                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">${escapeHtml(h)}</span>
+                    <input name="col_${i}" value="${escapeAttr(row[i] ?? '')}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-usm-purple" />
+                </label>`).join('');
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function confirmDeleteDynamicRow(dsType, rowIdx) {
+            const ds = dsType === 'smu' ? smuDataset : aktifDataset;
+            if (!ds.rows[rowIdx]) return;
+            openConfirmDeleteModal(
+                `Padam Rekod ${dsType === 'smu' ? 'SMU' : 'Pelajar Aktif'}`,
+                'Adakah anda pasti mahu memadam baris rekod ini?',
+                () => {
+                    ds.rows.splice(rowIdx, 1);
+                    if (dsType === 'smu') {
+                        document.getElementById('badgeSMU').textContent = ds.rows.length;
+                    } else {
+                        document.getElementById('badgeAktif').textContent = ds.rows.length;
+                    }
+                    renderDynamicTable(dsType);
+                    renderDashboard();
+                    showToast('Rekod berjaya dipadam.', 'success');
+                }
+            );
+        }
+
+        function openEditPAModal(paName) {
+            const pa = getGroupedPAs().find(p => p.name === paName);
+            if (!pa) return;
+            currentEditContext = { type: 'pa', oldName: pa.name };
+            document.getElementById('editModalTitle').textContent = `Edit Penasihat Akademik`;
+            document.getElementById('editModalFields').innerHTML = `
+                <label class="block space-y-1 sm:col-span-2">
+                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Nama Penasihat Akademik</span>
+                    <input name="paName" value="${escapeAttr(pa.name)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-usm-purple" />
+                </label>
+                <label class="block space-y-1 sm:col-span-2">
+                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">No. KP PA</span>
+                    <input name="paIc" value="${escapeAttr(pa.ic)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-usm-purple" />
+                </label>`;
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function confirmDeletePA(paName) {
+            openConfirmDeleteModal(
+                'Padam Penasihat Akademik',
+                `Padam ${paName} dan semua rekod pelajar di bawah seliaannya?`,
+                () => {
+                    appData = appData.filter(s => (s.paName || '-') !== paName);
+                    refreshAllViews();
+                    showToast(`PA ${paName} berjaya dipadam.`, 'success');
+                }
+            );
+        }
+
+        function submitEditModal(event) {
+            event.preventDefault();
+            if (!currentEditContext) return;
+            const fd = new FormData(event.target);
+
+            if (currentEditContext.type === 'student') {
+                const updated = {
+                    matric: String(fd.get('matric') || '').trim(),
+                    studentName: String(fd.get('studentName') || '').trim(),
+                    program: String(fd.get('program') || '-').trim(),
+                    year: String(fd.get('year') || '').trim(),
+                    png: String(fd.get('png') || '').trim(),
+                    pngk: String(fd.get('pngk') || '').trim(),
+                    paName: String(fd.get('paName') || '-').trim(),
+                    paIc: String(fd.get('paIc') || '').trim(),
+                    major: currentEditContext.idx >= 0 ? (appData[currentEditContext.idx].major || '-') : '-',
+                    minor: currentEditContext.idx >= 0 ? (appData[currentEditContext.idx].minor || '-') : '-'
+                };
+                if (currentEditContext.idx < 0) appData.unshift(updated);
+                else appData[currentEditContext.idx] = updated;
+                refreshAllViews();
+                showToast('Rekod pelajar berjaya disimpan.', 'success');
+            } else if (currentEditContext.type === 'dynamic') {
+                const { dsType, rowIdx } = currentEditContext;
+                const ds = dsType === 'smu' ? smuDataset : aktifDataset;
+                const newRow = ds.headers.map((_, i) => String(fd.get(`col_${i}`) || '').trim());
+                if (rowIdx < 0) ds.rows.unshift(newRow);
+                else ds.rows[rowIdx] = newRow;
+                if (dsType === 'smu') document.getElementById('badgeSMU').textContent = ds.rows.length;
+                else document.getElementById('badgeAktif').textContent = ds.rows.length;
+                renderDynamicTable(dsType);
+                renderDashboard();
+                showToast('Rekod berjaya disimpan.', 'success');
+            } else if (currentEditContext.type === 'pa') {
+                const newName = String(fd.get('paName') || '').trim() || '-';
+                const newIc = String(fd.get('paIc') || '').trim();
+                appData.forEach(s => {
+                    if ((s.paName || '-') === currentEditContext.oldName) {
+                        s.paName = newName;
+                        s.paIc = newIc;
+                    }
+                });
+                refreshAllViews();
+                showToast('Maklumat PA berjaya dikemas kini.', 'success');
+            }
+            closeEditModal();
+        }
+
+        // ============================================================
+        // DASHBOARD, CARTA & COMMAND PALETTE
+        // ============================================================
+        function renderDashboard() {
+            const total = appData.length;
+            const progs = [...new Set(appData.map(s => s.program).filter(v => v && v !== '-'))];
+            const pas = getGroupedPAs();
+            const validCgpa = appData.map(s => parseFloat(s.pngk)).filter(n => !isNaN(n) && n > 0);
+            const avgCgpa = validCgpa.length ? (validCgpa.reduce((a, b) => a + b, 0) / validCgpa.length) : 0;
+
+            const deanList = appData.filter(s => getAcademicStanding(s.pngk).key === 'dean');
+            const goodList = appData.filter(s => getAcademicStanding(s.pngk).key === 'good');
+            const satList = appData.filter(s => getAcademicStanding(s.pngk).key === 'satisfactory');
+            const riskList = appData.filter(s => getAcademicStanding(s.pngk).key === 'risk');
+
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('dashTotalStudents', total);
+            setText('dashProgramCount', `${progs.length} program aktif`);
+            setText('dashAvgCGPA', avgCgpa.toFixed(2));
+            setText('dashDeanPct', `${total ? Math.round((deanList.length / total) * 100) : 0}% Senarai Dekan`);
+            setText('dashAvgPerPA', pas.length ? (total / pas.length).toFixed(1) : '0');
+            setText('dashPASummary', `${pas.length} PA aktif`);
+            setText('dashSMUCount', smuDataset.rows.length);
+            setText('dashAktifCount', aktifDataset.rows.length);
+
+            const riskEl = document.getElementById('dashRiskList');
+            if (riskEl) {
+                riskEl.innerHTML = riskList.slice(0, 5).map(s => `
+                    <button onclick="selectStudentFromSidebar('${escapeAttr(s.matric)}')" class="w-full text-left px-5 py-3 hover:bg-rose-50/60 dark:hover:bg-rose-950/30 flex items-center justify-between gap-2 transition cursor-pointer">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${escapeHtml(s.studentName)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.matric)} • ${escapeHtml(s.paName)}</p>
+                        </div>
+                        <span class="text-xs font-extrabold text-rose-600 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-md shrink-0">${escapeHtml(s.pngk)}</span>
+                    </button>`).join('') || `<p class="px-5 py-6 text-xs text-slate-400 text-center">Tiada pelajar dalam kategori perhatian.</p>`;
+            }
+
+            const topEl = document.getElementById('dashTopStudentsList');
+            if (topEl) {
+                const top5 = [...appData]
+                    .filter(s => !isNaN(parseFloat(s.pngk)))
+                    .sort((a, b) => parseFloat(b.pngk) - parseFloat(a.pngk))
+                    .slice(0, 5);
+                topEl.innerHTML = top5.map(s => `
+                    <button onclick="selectStudentFromSidebar('${escapeAttr(s.matric)}')" class="w-full text-left px-5 py-3 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/30 flex items-center justify-between gap-2 transition cursor-pointer">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${escapeHtml(s.studentName)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.matric)} • ${escapeHtml(s.program)}</p>
+                        </div>
+                        <span class="text-xs font-extrabold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md shrink-0">${escapeHtml(s.pngk)}</span>
+                    </button>`).join('') || `<p class="px-5 py-6 text-xs text-slate-400 text-center">Tiada rekod PNGK.</p>`;
+            }
+
+            if (typeof Chart === 'undefined') return;
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+
+            const cgpaCanvas = document.getElementById('dashCgpaChart');
+            if (cgpaCanvas) {
+                if (dashCgpaChartInstance) dashCgpaChartInstance.destroy();
+                dashCgpaChartInstance = new Chart(cgpaCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Dekan (≥3.50)', 'Baik (3.00-3.49)', 'Memuaskan (2.00-2.99)', 'Perhatian (<2.00)'],
+                        datasets: [{
+                            data: [deanList.length, goodList.length, satList.length, riskList.length],
+                            backgroundColor: ['#10b981', '#0ea5e9', '#f59e0b', '#f43f5e'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } }
+                    }
+                });
+            }
+
+            const progCanvas = document.getElementById('dashProgramChart');
+            if (progCanvas) {
+                const counts = {};
+                appData.forEach(s => {
+                    const key = (s.program || '-').split(' - ')[0] || '-';
+                    counts[key] = (counts[key] || 0) + 1;
+                });
+                if (dashProgramChartInstance) dashProgramChartInstance.destroy();
+                dashProgramChartInstance = new Chart(progCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(counts),
+                        datasets: [{
+                            label: 'Bilangan Pelajar',
+                            data: Object.values(counts),
+                            backgroundColor: '#4B2E83',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: isDark ? '#1e293b' : '#f1f5f9' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderStatsAndCharts() {
+            if (typeof Chart === 'undefined') return;
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+
+            const yearCanvas = document.getElementById('yearChart');
+            if (yearCanvas) {
+                const yCounts = {};
+                appData.forEach(s => {
+                    const k = s.year ? `Tahun ${s.year}` : 'Tiada Rekod';
+                    yCounts[k] = (yCounts[k] || 0) + 1;
+                });
+                if (yearChartInstance) yearChartInstance.destroy();
+                yearChartInstance = new Chart(yearCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(yCounts).sort(),
+                        datasets: [{
+                            label: 'Bilangan Pelajar',
+                            data: Object.keys(yCounts).sort().map(k => yCounts[k]),
+                            backgroundColor: '#F5B82E',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: textColor }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { color: textColor, precision: 0 } }
+                        }
+                    }
+                });
+            }
+
+            const paCanvas = document.getElementById('topPAChart');
+            if (paCanvas) {
+                const top10 = getGroupedPAs()
+                    .sort((a, b) => b.students.length - a.students.length)
+                    .slice(0, 10);
+                if (topPAChartInstance) topPAChartInstance.destroy();
+                topPAChartInstance = new Chart(paCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: top10.map(p => p.name.length > 22 ? p.name.slice(0, 22) + '…' : p.name),
+                        datasets: [{
+                            label: 'Bilangan Pelajar',
+                            data: top10.map(p => p.students.length),
+                            backgroundColor: '#6A46AC',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, ticks: { color: textColor, precision: 0 } },
+                            y: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function openCommandPalette() {
+            const cp = document.getElementById('commandPalette');
+            if (!cp) return;
+            cp.classList.remove('hidden');
+            const inp = document.getElementById('commandSearchInput');
+            if (inp) { inp.value = ''; inp.focus(); }
+            renderCommandResults();
+        }
+
+        function closeCommandPalette() {
+            document.getElementById('commandPalette')?.classList.add('hidden');
+        }
+
+        function renderCommandResults() {
+            const listEl = document.getElementById('commandResultsList');
+            if (!listEl) return;
+            const q = (document.getElementById('commandSearchInput')?.value || '').trim().toLowerCase();
+            const modules = [
+                { label: 'Dashboard Utama', sub: 'Ringkasan & carta eksekutif', action: () => { switchModule('dashboard'); closeCommandPalette(); } },
+                { label: 'PA Akademik — Semakan PA', sub: 'Cari, tapis, edit & eksport pelajar', action: () => { switchModule('pa-akademik'); switchPASubTab('semakan'); closeCommandPalette(); } },
+                { label: 'PA Akademik — Direktori PA', sub: 'Direktori & senarai seliaan PA', action: () => { switchModule('pa-akademik'); switchPASubTab('dir'); closeCommandPalette(); } },
+                { label: 'PA Akademik — Statistik', sub: 'Carta tahun & beban kerja PA', action: () => { switchModule('pa-akademik'); switchPASubTab('stats'); closeCommandPalette(); } },
+                { label: 'Senarai Pelajar SMU (SEM 261)', sub: 'Pengurusan senarai SMU', action: () => { switchModule('smu'); closeCommandPalette(); } },
+                { label: 'Pelajar Aktif UG', sub: 'Pengurusan senarai pelajar aktif', action: () => { switchModule('aktif'); closeCommandPalette(); } }
+            ];
+            const items = [];
+            modules.forEach(m => {
+                if (!q || m.label.toLowerCase().includes(q) || m.sub.toLowerCase().includes(q)) items.push(m);
+            });
+            appData.filter(s => q && (s.studentName.toLowerCase().includes(q) || s.matric.toLowerCase().includes(q)))
+                .slice(0, 6)
+                .forEach(s => items.push({
+                    label: s.studentName,
+                    sub: `${s.matric} • PA: ${s.paName}`,
+                    action: () => { selectStudentFromSidebar(s.matric); closeCommandPalette(); }
+                }));
+
+            listEl.innerHTML = items.map((it, i) => `
+                <button data-cmd-idx="${i}" class="w-full text-left px-4 py-2.5 hover:bg-usm-soft/70 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <p class="text-xs font-bold">${escapeHtml(it.label)}</p>
+                    <p class="text-[11px] text-slate-500">${escapeHtml(it.sub)}</p>
+                </button>`).join('') || `<p class="p-4 text-xs text-slate-400 text-center">Tiada hasil carian.</p>`;
+            listEl.querySelectorAll('button[data-cmd-idx]').forEach(btn => {
+                btn.onclick = () => items[Number(btn.dataset.cmdIdx)].action();
+            });
+        }
+
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openCommandPalette();
+            } else if (e.key === 'Escape') {
+                closeCommandPalette();
+                closePAModal();
+                closeEditModal();
+                closeConfirmDeleteModal();
+            }
+        });
+
+        // ============================================================
+        // PERMULAAN APLIKASI
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
+            initAppWithData(SAMPLE_DATA, 'sample', 'Data sampel dimuatkan');
+        });
+    </script>
+</body>
+</html>
